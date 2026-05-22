@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Belajar Simbol Pancasila</title>
+    
+    <!-- Google Fonts: Quicksand (Sangat ramah anak dan mudah dibaca) -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Quicksand', 'sans-serif'] },
+                    colors: {
+                        primary: '#1d4ed8',   // Blue 700
+                        secondary: '#3b82f6', // Blue 500
+                        accent: '#93c5fd',    // Blue 300
+                        light: '#eff6ff',     // Blue 50
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Animations */
+        body { background-color: #eff6ff; -webkit-tap-highlight-color: transparent; }
+        .card { background: white; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.1); border: 2px solid #dbeafe; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .btn { border-radius: 1rem; font-weight: 700; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .btn:active { transform: scale(0.95); }
+        
+        .nav-link { font-weight: 700; color: #1e3a8a; padding: 0.5rem 1rem; border-radius: 1rem; transition: background 0.2s; cursor: pointer; }
+        .nav-link:hover, .nav-link.active { background-color: #dbeafe; color: #1d4ed8; }
+
+        .progress-bar-bg { background-color: #e0e7ff; border-radius: 999px; height: 1rem; overflow: hidden; }
+        .progress-bar-fill { background-color: #3b82f6; height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+        /* Drag and Drop Specifics */
+        .drag-item { cursor: grab; user-select: none; touch-action: none; z-index: 10; }
+        .drag-item:active { cursor: grabbing; }
+        .drop-zone { border: 3px dashed #93c5fd; border-radius: 1rem; transition: background 0.2s; }
+        .drop-zone.hover { background-color: #dbeafe; border-color: #3b82f6; }
+
+        /* Toast Animation */
+        #toast-container { z-index: 9999; }
+        .toast-enter { animation: slideIn 0.3s forwards; }
+        .toast-exit { animation: slideOut 0.3s forwards; }
+        
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        .animate-pop { animation: pop 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="text-blue-900 overflow-x-hidden flex flex-col min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white sticky top-0 z-50 shadow-sm border-b-2 border-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2 rounded-xl text-2xl shadow-md">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <h1 class="font-extrabold text-xl md:text-2xl text-blue-800 tracking-tight">Pancasila<span class="text-blue-500">Kids</span></h1>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex space-x-2 lg:space-x-4" id="desktop-nav">
+                    <a onclick="app.navigate('beranda')" class="nav-link active" data-target="beranda"><i class="fa-solid fa-house mr-1"></i> Beranda</a>
+                    <a onclick="app.navigate('materi')" class="nav-link" data-target="materi"><i class="fa-solid fa-book-open mr-1"></i> Materi</a>
+                    <a onclick="app.navigate('latihan')" class="nav-link" data-target="latihan"><i class="fa-solid fa-gamepad mr-1"></i> Latihan</a>
+                    <a onclick="app.navigate('refleksi')" class="nav-link" data-target="refleksi"><i class="fa-solid fa-lightbulb mr-1"></i> Refleksi</a>
+                    <a onclick="app.navigate('pengembang')" class="nav-link" data-target="pengembang"><i class="fa-solid fa-user-astronaut mr-1"></i> Pengembang</a>
+                </nav>
+
+                <!-- Controls -->
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button onclick="audioManager.toggleBGM()" id="btn-audio" class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 flex items-center justify-center transition">
+                        <i class="fa-solid fa-music-slash"></i>
+                    </button>
+                    <button onclick="app.toggleFullScreen()" id="btn-fs" class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 flex items-center justify-center transition">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                    <!-- Mobile Menu Btn -->
+                    <button onclick="app.toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Nav -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-blue-50 absolute w-full shadow-lg">
+            <div class="px-4 pt-2 pb-4 space-y-2 flex flex-col">
+                <a onclick="app.navigate('beranda'); app.toggleMobileMenu()" class="nav-link active block" data-target="beranda"><i class="fa-solid fa-house mr-2 w-6 text-center"></i> Beranda</a>
+                <a onclick="app.navigate('materi'); app.toggleMobileMenu()" class="nav-link block" data-target="materi"><i class="fa-solid fa-book-open mr-2 w-6 text-center"></i> Materi</a>
+                <a onclick="app.navigate('latihan'); app.toggleMobileMenu()" class="nav-link block" data-target="latihan"><i class="fa-solid fa-gamepad mr-2 w-6 text-center"></i> Latihan</a>
+                <a onclick="app.navigate('refleksi'); app.toggleMobileMenu()" class="nav-link block" data-target="refleksi"><i class="fa-solid fa-lightbulb mr-2 w-6 text-center"></i> Refleksi</a>
+                <a onclick="app.navigate('pengembang'); app.toggleMobileMenu()" class="nav-link block" data-target="pengembang"><i class="fa-solid fa-user-astronaut mr-2 w-6 text-center"></i> Pengembang</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="flex-grow max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8">
+        <!-- Content injected here by JS -->
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 flex flex-col gap-2"></div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- DATA ---
+        const pancasilaData = [
+            { id: 1, name: "Bintang", sila: "Ketuhanan Yang Maha Esa", icon: "⭐", desc: "Tanda Ketuhanan Yang Maha Esa", imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Pancasila_Sila_1_Bintang.svg/512px-Pancasila_Sila_1_Bintang.svg.png" },
+            { id: 2, name: "Rantai", sila: "Kemanusiaan yang Adil dan Beradab", icon: "⛓️", desc: "Tanda Kemanusiaan yang Adil dan Beradab", imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Pancasila_Sila_2_Rantai.svg/512px-Pancasila_Sila_2_Rantai.svg.png" },
+            { id: 3, name: "Pohon Beringin", sila: "Persatuan Indonesia", icon: "🌳", desc: "Tanda Persatuan Indonesia", imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Pancasila_Sila_3_Pohon_Beringin.svg/512px-Pancasila_Sila_3_Pohon_Beringin.svg.png" },
+            { id: 4, name: "Kepala Banteng", sila: "Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan", icon: "🐂", desc: "Tanda Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan", imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Pancasila_Sila_4_Banteng.svg/512px-Pancasila_Sila_4_Banteng.svg.png" },
+            { id: 5, name: "Padi dan Kapas", sila: "Keadilan Sosial bagi Seluruh Rakyat Indonesia", icon: "🌾", desc: "Tanda Keadilan Sosial bagi Seluruh Rakyat Indonesia", imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Pancasila_Sila_5_Padi_Kapas.svg/512px-Pancasila_Sila_5_Padi_Kapas.svg.png" }
+        ];
+
+        const badgesData = [
+            { id: 'penjelajah', name: 'Penjelajah Simbol', desc: 'Membaca semua materi', icon: 'fa-map' },
+            { id: 'juara', name: 'Juara Latihan', desc: 'Menyelesaikan semua jenis latihan', icon: 'fa-trophy' },
+            { id: 'hebat', name: 'Siswa Hebat', desc: 'Mengisi refleksi pembelajaran', icon: 'fa-medal' },
+            { id: 'ahli', name: 'Ahli Pancasila', desc: 'Mendapatkan semua badge lainnya', icon: 'fa-crown', color: 'text-yellow-500' }
+        ];
+
+        // --- AUDIO MANAGER (Web Audio API Synthesizer) ---
+        const audioManager = {
+            ctx: null, bgmOsc: null, isBgmPlaying: false,
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+            playTone(freq, type, duration, vol = 0.1) {
+                if (!this.ctx) this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + duration);
+            },
+            sfxClick() { this.playTone(600, 'sine', 0.1); },
+            sfxCorrect() { this.playTone(800, 'sine', 0.1, 0.2); setTimeout(() => this.playTone(1200, 'sine', 0.2, 0.2), 100); },
+            sfxWrong() { this.playTone(300, 'sawtooth', 0.3, 0.2); },
+            sfxDrop() { this.playTone(400, 'triangle', 0.1); },
+            sfxFinish() { [400, 500, 600, 800].forEach((f, i) => setTimeout(() => this.playTone(f, 'square', 0.2, 0.1), i * 150)); },
+            sfxBadge() { [500, 800, 1200, 2000].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.15, 0.1), i * 100)); },
+            toggleBGM() {
+                if (!this.ctx) this.init();
+                const btn = document.getElementById('btn-audio');
+                if (this.isBgmPlaying) {
+                    if(this.bgmInterval) clearInterval(this.bgmInterval);
+                    btn.innerHTML = '<i class="fa-solid fa-music-slash"></i>';
+                    btn.classList.replace('bg-green-100', 'bg-blue-100'); btn.classList.replace('text-green-600', 'text-blue-600');
+                    this.isBgmPlaying = false;
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-music"></i>';
+                    btn.classList.replace('bg-blue-100', 'bg-green-100'); btn.classList.replace('text-blue-600', 'text-green-600');
+                    this.isBgmPlaying = true;
+                    // Simple synthesized arpeggio for BGM
+                    const notes = [261.63, 329.63, 392.00, 523.25];
+                    let i = 0;
+                    this.bgmInterval = setInterval(() => {
+                        if(this.isBgmPlaying && document.visibilityState === 'visible') {
+                            this.playTone(notes[i], 'sine', 0.2, 0.05);
+                            i = (i + 1) % notes.length;
+                        }
+                    }, 500);
+                }
+            },
+            speak(text) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const msg = new SpeechSynthesisUtterance(text);
+                    msg.lang = 'id-ID';
+                    msg.rate = 0.9;
+                    msg.pitch = 1.1;
+                    window.speechSynthesis.speak(msg);
+                }
+            }
+        };
+
+        // --- STATE MANAGEMENT ---
+        const state = {
+            materiProgress: [], // array of read ids
+            latihanDone: { tf: false, match: false, dnd: false },
+            refleksiDone: false,
+            badges: [],
+            load() {
+                const saved = localStorage.getItem('pancasilaState');
+                if (saved) Object.assign(this, JSON.parse(saved));
+            },
+            save() {
+                localStorage.setItem('pancasilaState', JSON.stringify(this));
+                this.checkBadges();
+            },
+            checkBadges() {
+                let changed = false;
+                if (this.materiProgress.length === 5 && !this.badges.includes('penjelajah')) { this.badges.push('penjelajah'); ui.showToast('Badge Diperoleh: Penjelajah Simbol!', 'success'); audioManager.sfxBadge(); changed = true; }
+                if (this.latihanDone.tf && this.latihanDone.match && this.latihanDone.dnd && !this.badges.includes('juara')) { this.badges.push('juara'); ui.showToast('Badge Diperoleh: Juara Latihan!', 'success'); audioManager.sfxBadge(); changed = true; }
+                if (this.refleksiDone && !this.badges.includes('hebat')) { this.badges.push('hebat'); ui.showToast('Badge Diperoleh: Siswa Hebat!', 'success'); audioManager.sfxBadge(); changed = true; }
+                
+                if (this.badges.includes('penjelajah') && this.badges.includes('juara') && this.badges.includes('hebat') && !this.badges.includes('ahli')) {
+                    this.badges.push('ahli'); ui.showToast('Badge Diperoleh: Ahli Pancasila! Luar Biasa!', 'success'); audioManager.sfxFinish(); changed = true;
+                }
+                if (changed) localStorage.setItem('pancasilaState', JSON.stringify(this));
+            },
+            getMateriPct() { return (this.materiProgress.length / 5) * 100; },
+            getLatihanPct() { return ((this.latihanDone.tf ? 1 : 0) + (this.latihanDone.match ? 1 : 0) + (this.latihanDone.dnd ? 1 : 0)) / 3 * 100; },
+            getRefleksiPct() { return this.refleksiDone ? 100 : 0; }
+        };
+
+        // --- UI UTILS ---
+        const ui = {
+            showToast(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = type === 'success' ? 'bg-green-500 text-white' : type === 'error' ? 'bg-red-500 text-white' : 'bg-blue-600 text-white';
+                const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
+                
+                toast.className = `toast-enter ${colors} p-4 rounded-xl shadow-lg flex items-center gap-3 min-w-[250px] font-bold`;
+                toast.innerHTML = `<i class="fa-solid ${icon} text-2xl"></i> <span>${msg}</span>`;
+                container.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.classList.replace('toast-enter', 'toast-exit');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        };
+
+        // --- CORE APPLICATION ---
+        const app = {
+            currentPage: '',
+            init() {
+                state.load();
+                this.navigate('beranda');
+                
+                // Interaction setup for audio init
+                document.body.addEventListener('click', () => audioManager.init(), {once:true});
+            },
+            toggleMobileMenu() {
+                audioManager.sfxClick();
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            },
+            toggleFullScreen() {
+                audioManager.sfxClick();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => console.log(err));
+                    document.getElementById('btn-fs').innerHTML = '<i class="fa-solid fa-compress"></i>';
+                } else {
+                    document.exitFullscreen();
+                    document.getElementById('btn-fs').innerHTML = '<i class="fa-solid fa-expand"></i>';
+                }
+            },
+            navigate(page) {
+                if(this.currentPage) audioManager.sfxClick();
+                this.currentPage = page;
+                
+                // Update nav styling
+                document.querySelectorAll('.nav-link').forEach(el => {
+                    if (el.dataset.target === page) el.classList.add('active');
+                    else el.classList.remove('active');
+                });
+
+                const content = document.getElementById('app-content');
+                content.innerHTML = ''; // Clear
+                content.style.opacity = 0;
+
+                setTimeout(() => {
+                    switch(page) {
+                        case 'beranda': views.renderBeranda(content); break;
+                        case 'materi': views.renderMateri(content); break;
+                        case 'latihan': views.renderLatihan(content); break;
+                        case 'refleksi': views.renderRefleksi(content); break;
+                        case 'pengembang': views.renderPengembang(content); break;
+                    }
+                    content.style.transition = 'opacity 0.3s ease';
+                    content.style.opacity = 1;
+                }, 100);
+            }
+        };
+
+        // --- VIEWS ---
+        const views = {
+            // 1. BERANDA
+            renderBeranda(container) {
+                let badgesHTML = badgesData.map(b => {
+                    const unlocked = state.badges.includes(b.id);
+                    return `
+                        <div class="flex flex-col items-center p-3 text-center ${unlocked ? '' : 'opacity-40 grayscale'}">
+                            <div class="w-14 h-14 rounded-full ${unlocked ? 'bg-yellow-100 text-yellow-500' : 'bg-gray-200 text-gray-400'} flex items-center justify-center text-2xl mb-2 shadow-sm animate-pop">
+                                <i class="fa-solid ${b.icon}"></i>
+                            </div>
+                            <span class="text-xs font-bold">${b.name}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="space-y-8 animate-pop">
+                        <!-- Hero Section -->
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-400 rounded-3xl p-8 text-white shadow-lg text-center relative overflow-hidden">
+                            <i class="fa-solid fa-star absolute top-5 left-10 text-white opacity-20 text-6xl animate-pulse-slow"></i>
+                            <i class="fa-solid fa-shield absolute bottom-5 right-10 text-white opacity-20 text-6xl animate-bounce-slow"></i>
+                            <h2 class="text-3xl md:text-5xl font-extrabold mb-4 relative z-10">Mengenal Simbol Pancasila</h2>
+                            <p class="text-lg md:text-xl font-semibold opacity-90 relative z-10">Ayo belajar mengenal lambang-lambang Pancasila dengan menyenangkan!</p>
+                            <button onclick="app.navigate('materi')" class="btn mt-6 bg-white text-blue-600 px-8 py-3 text-xl hover:bg-blue-50 relative z-10">Mulai Belajar <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Progress -->
+                            <div class="card p-6 lg:col-span-2">
+                                <h3 class="text-xl font-extrabold mb-4 text-blue-800"><i class="fa-solid fa-chart-line mr-2"></i> Progres Belajarmu</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1"><span>Materi</span><span>${state.getMateriPct()}%</span></div>
+                                        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${state.getMateriPct()}%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1"><span>Latihan</span><span>${state.getMateriPct() > 0 ? Math.round(state.getLatihanPct()) : 0}%</span></div>
+                                        <div class="progress-bar-bg"><div class="progress-bar-fill bg-green-500" style="width: ${state.getLatihanPct()}%"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm font-bold mb-1"><span>Refleksi</span><span>${state.getRefleksiPct()}%</span></div>
+                                        <div class="progress-bar-bg"><div class="progress-bar-fill bg-purple-500" style="width: ${state.getRefleksiPct()}%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Badges -->
+                            <div class="card p-6">
+                                <h3 class="text-xl font-extrabold mb-4 text-blue-800"><i class="fa-solid fa-award mr-2"></i> Pencapaian</h3>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${badgesHTML}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thumbnails -->
+                        <h3 class="text-2xl font-extrabold text-center text-blue-800 mt-8 mb-6">Lambang Pancasila</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            ${pancasilaData.map((p, i) => `
+                                <div class="card p-4 text-center cursor-pointer hover:bg-blue-50" onclick="views.currentMateriIndex = ${i}; app.navigate('materi')">
+                                    <div class="text-6xl mb-3">${p.icon}</div>
+                                    <h4 class="font-bold text-sm md:text-base">${p.name}</h4>
+                                    <div class="text-xs text-blue-500 mt-2">Sila ke-${p.id}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+
+            // 2. MATERI
+            currentMateriIndex: 0,
+            renderMateri(container) {
+                const item = pancasilaData[this.currentMateriIndex];
+                
+                // Track progress
+                if (!state.materiProgress.includes(item.id)) {
+                    state.materiProgress.push(item.id);
+                    state.save();
+                }
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-extrabold text-blue-800">Materi Sila ke-${item.id}</h2>
+                            <div class="flex gap-2">
+                                ${pancasilaData.map((_, i) => `<div class="w-3 h-3 rounded-full ${i === this.currentMateriIndex ? 'bg-blue-600' : 'bg-blue-200'}"></div>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="card p-8 text-center relative overflow-hidden">
+                            <button onclick="audioManager.speak('${item.name}. ${item.desc}')" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-yellow-100 text-yellow-600 hover:bg-yellow-200 text-xl flex items-center justify-center transition shadow-sm">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            
+                            <div class="text-[120px] leading-none mb-6 mt-4 drop-shadow-md animate-bounce-slow">${item.icon}</div>
+                            <h3 class="text-4xl font-black text-blue-900 mb-2">${item.name}</h3>
+                            <p class="text-xl font-bold text-blue-600 mb-6 px-4 bg-blue-50 inline-block rounded-xl py-2">"${item.sila}"</p>
+                            <p class="text-lg text-gray-600 font-medium max-w-lg mx-auto leading-relaxed border-t-2 border-dashed border-blue-100 pt-6">
+                                ${item.desc}
+                            </p>
+                        </div>
+
+                        <div class="flex justify-between mt-8 gap-4">
+                            <button class="btn bg-white text-blue-600 px-6 py-4 flex-1 border-2 border-blue-100 ${this.currentMateriIndex === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50'}" onclick="views.prevMateri()">
+                                <i class="fa-solid fa-arrow-left mr-2"></i> Sebelumnya
+                            </button>
+                            <button class="btn bg-blue-600 text-white px-6 py-4 flex-1 hover:bg-blue-700" onclick="views.nextMateri()">
+                                ${this.currentMateriIndex === 4 ? 'Selesai Latihan <i class="fa-solid fa-gamepad ml-2"></i>' : 'Selanjutnya <i class="fa-solid fa-arrow-right ml-2"></i>'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+            prevMateri() {
+                if (this.currentMateriIndex > 0) { audioManager.sfxClick(); this.currentMateriIndex--; this.renderMateri(document.getElementById('app-content')); }
+            },
+            nextMateri() {
+                audioManager.sfxClick();
+                if (this.currentMateriIndex < 4) { this.currentMateriIndex++; this.renderMateri(document.getElementById('app-content')); }
+                else { app.navigate('latihan'); }
+            },
+
+            // 3. LATIHAN
+            currentLatihan: 'menu',
+            renderLatihan(container) {
+                if(this.currentLatihan === 'menu') {
+                    container.innerHTML = `
+                        <div class="max-w-4xl mx-auto animate-pop">
+                            <h2 class="text-3xl font-extrabold text-blue-800 text-center mb-8">Pilih Latihanmu</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="card p-6 text-center cursor-pointer hover:bg-blue-50 relative overflow-hidden group" onclick="views.startLatihan('tf')">
+                                    ${state.latihanDone.tf ? '<div class="absolute top-2 right-2 text-green-500 text-2xl"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                                    <div class="text-5xl text-blue-500 mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-check-to-slot"></i></div>
+                                    <h3 class="text-xl font-bold mb-2">Benar atau Salah</h3>
+                                    <p class="text-sm text-gray-500">Tebak pernyataan dengan benar!</p>
+                                </div>
+                                <div class="card p-6 text-center cursor-pointer hover:bg-blue-50 relative overflow-hidden group" onclick="views.startLatihan('match')">
+                                    ${state.latihanDone.match ? '<div class="absolute top-2 right-2 text-green-500 text-2xl"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                                    <div class="text-5xl text-purple-500 mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-people-arrows"></i></div>
+                                    <h3 class="text-xl font-bold mb-2">Mencocokkan</h3>
+                                    <p class="text-sm text-gray-500">Pasangkan nama dan silanya!</p>
+                                </div>
+                                <div class="card p-6 text-center cursor-pointer hover:bg-blue-50 relative overflow-hidden group" onclick="views.startLatihan('dnd')">
+                                    ${state.latihanDone.dnd ? '<div class="absolute top-2 right-2 text-green-500 text-2xl"><i class="fa-solid fa-circle-check"></i></div>' : ''}
+                                    <div class="text-5xl text-orange-500 mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-hand-pointer"></i></div>
+                                    <h3 class="text-xl font-bold mb-2">Tarik & Lepas</h3>
+                                    <p class="text-sm text-gray-500">Letakkan simbol pada tempatnya!</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (this.currentLatihan === 'tf') {
+                    this.renderGameTF(container);
+                } else if (this.currentLatihan === 'match') {
+                    this.renderGameMatch(container);
+                } else if (this.currentLatihan === 'dnd') {
+                    this.renderGameDND(container);
+                }
+            },
+            startLatihan(type) { audioManager.sfxClick(); this.currentLatihan = type; this.renderLatihan(document.getElementById('app-content')); },
+            finishLatihan(type) {
+                state.latihanDone[type] = true;
+                state.save();
+                audioManager.sfxFinish();
+                ui.showToast('Latihan Selesai! Hebat!', 'success');
+                setTimeout(() => { this.currentLatihan = 'menu'; this.renderLatihan(document.getElementById('app-content')); }, 2000);
+            },
+
+            // --- Game 1: True / False ---
+            tfState: { qIndex: 0, score: 0, questions: [] },
+            generateTFQuestions() {
+                const qs = [];
+                for(let i=0; i<10; i++) {
+                    const isTrue = Math.random() > 0.5;
+                    const p1 = pancasilaData[Math.floor(Math.random()*5)];
+                    let p2 = p1;
+                    if(!isTrue) {
+                        do { p2 = pancasilaData[Math.floor(Math.random()*5)]; } while(p2.id === p1.id);
+                    }
+                    const textTypes = [
+                        `"${p1.name}" adalah lambang sila ke-${p2.id}.`,
+                        `Sila ke-${p1.id} dilambangkan dengan "${p2.name}".`,
+                    ];
+                    qs.push({ text: textTypes[Math.floor(Math.random()*2)], answer: isTrue });
+                }
+                return qs;
+            },
+            renderGameTF(container) {
+                if(this.tfState.questions.length === 0) {
+                    this.tfState = { qIndex: 0, score: 0, questions: this.generateTFQuestions() };
+                }
+                const q = this.tfState.questions[this.tfState.qIndex];
+                
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto animate-pop">
+                        <div class="flex justify-between items-center mb-4">
+                            <button class="btn bg-white px-4 py-2 text-sm" onclick="views.currentLatihan='menu'; views.renderLatihan(document.getElementById('app-content'))"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                            <div class="font-bold text-blue-600 bg-blue-100 px-4 py-2 rounded-full">Soal ${this.tfState.qIndex + 1}/10 | Skor: <span id="tf-score">${this.tfState.score}</span></div>
+                        </div>
+                        <div class="card p-8 text-center min-h-[300px] flex flex-col justify-center">
+                            <i class="fa-solid fa-circle-question text-6xl text-blue-300 mb-6"></i>
+                            <h3 class="text-2xl md:text-3xl font-extrabold mb-8">${q.text}</h3>
+                            <div class="flex gap-4 justify-center" id="tf-buttons">
+                                <button onclick="views.handleTFAnswer(true)" class="btn bg-green-500 text-white px-8 py-4 text-2xl flex-1 max-w-[200px] hover:bg-green-600"><i class="fa-solid fa-check mr-2"></i> Benar</button>
+                                <button onclick="views.handleTFAnswer(false)" class="btn bg-red-500 text-white px-8 py-4 text-2xl flex-1 max-w-[200px] hover:bg-red-600"><i class="fa-solid fa-xmark mr-2"></i> Salah</button>
+                            </div>
+                            <div id="tf-feedback" class="hidden text-2xl font-bold mt-6"></div>
+                        </div>
+                    </div>
+                `;
+            },
+            handleTFAnswer(userAns) {
+                const q = this.tfState.questions[this.tfState.qIndex];
+                const isCorrect = userAns === q.answer;
+                const feedback = document.getElementById('tf-feedback');
+                const btns = document.getElementById('tf-buttons');
+                
+                btns.classList.add('hidden');
+                feedback.classList.remove('hidden');
+
+                if(isCorrect) {
+                    audioManager.sfxCorrect();
+                    this.tfState.score += 10;
+                    feedback.innerHTML = `<span class="text-green-500"><i class="fa-solid fa-face-smile"></i> Hebat! Jawabanmu Benar.</span>`;
+                } else {
+                    audioManager.sfxWrong();
+                    feedback.innerHTML = `<span class="text-red-500"><i class="fa-solid fa-face-frown"></i> Yah, Kurang Tepat.</span>`;
+                }
+
+                setTimeout(() => {
+                    this.tfState.qIndex++;
+                    if(this.tfState.qIndex < 10) {
+                        this.renderGameTF(document.getElementById('app-content'));
+                    } else {
+                        container = document.getElementById('app-content');
+                        container.innerHTML = `
+                            <div class="max-w-2xl mx-auto text-center card p-10 animate-pop">
+                                <div class="text-8xl mb-6">🎉</div>
+                                <h2 class="text-4xl font-extrabold text-blue-800 mb-4">Latihan Selesai!</h2>
+                                <p class="text-2xl font-bold text-gray-600 mb-8">Skor Akhir: <span class="text-blue-600 text-4xl">${this.tfState.score}</span> / 100</p>
+                                <button onclick="views.finishLatihan('tf')" class="btn bg-blue-600 text-white px-8 py-4 text-xl">Kembali ke Menu</button>
+                            </div>
+                        `;
+                    }
+                }, 1500);
+            },
+
+            // --- Game 2: Matchmaking ---
+            matchState: { leftItems: [], rightItems: [], selectedLeft: null, matchedCount: 0 },
+            renderGameMatch(container) {
+                if(this.matchState.leftItems.length === 0) {
+                    this.matchState.leftItems = [...pancasilaData].sort(() => 0.5 - Math.random());
+                    this.matchState.rightItems = [...pancasilaData].sort(() => 0.5 - Math.random());
+                    this.matchState.matchedCount = 0;
+                    this.matchState.selectedLeft = null;
+                }
+
+                container.innerHTML = `
+                    <div class="max-w-4xl mx-auto animate-pop">
+                         <div class="flex justify-between items-center mb-6">
+                            <button class="btn bg-white px-4 py-2 text-sm" onclick="views.currentLatihan='menu'; views.renderLatihan(document.getElementById('app-content'))"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                            <div class="font-bold text-blue-600 bg-blue-100 px-4 py-2 rounded-full">Benar: ${this.matchState.matchedCount}/5</div>
+                        </div>
+                        <h3 class="text-2xl font-extrabold text-center mb-6 text-blue-800">Pasangkan Simbol dengan Silanya!</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4 md:gap-8">
+                            <div class="space-y-4" id="match-left">
+                                ${this.matchState.leftItems.map(item => `
+                                    <div id="ml-${item.id}" onclick="views.selectMatchLeft(${item.id})" class="card p-4 text-center cursor-pointer border-2 transition-all ${item.matched ? 'opacity-0 invisible' : 'border-blue-100 hover:border-blue-400'}">
+                                        <div class="text-4xl mb-2">${item.icon}</div>
+                                        <div class="font-bold text-sm md:text-base">${item.name}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="space-y-4" id="match-right">
+                                ${this.matchState.rightItems.map(item => `
+                                    <div id="mr-${item.id}" onclick="views.selectMatchRight(${item.id})" class="card p-4 flex items-center justify-center text-center cursor-pointer border-2 transition-all min-h-[100px] ${item.matched ? 'opacity-0 invisible' : 'border-blue-100 hover:border-blue-400'}">
+                                        <div class="font-bold text-sm md:text-sm text-blue-800">"${item.sila}"</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            selectMatchLeft(id) {
+                audioManager.sfxClick();
+                // Reset styling
+                this.matchState.leftItems.forEach(i => {
+                    if(!i.matched) document.getElementById(`ml-${i.id}`).className = "card p-4 text-center cursor-pointer border-2 border-blue-100 hover:border-blue-400 transition-all";
+                });
+                // Highlight
+                document.getElementById(`ml-${id}`).className = "card p-4 text-center cursor-pointer border-4 border-yellow-400 bg-yellow-50 transform scale-105 transition-all";
+                this.matchState.selectedLeft = id;
+            },
+            selectMatchRight(id) {
+                if(!this.matchState.selectedLeft) {
+                    ui.showToast('Pilih simbol di sebelah kiri dulu ya!', 'error');
+                    return;
+                }
+                
+                const leftId = this.matchState.selectedLeft;
+                const rightId = id;
+
+                if (leftId === rightId) {
+                    // Correct Match
+                    audioManager.sfxCorrect();
+                    ui.showToast('Tepat Sekali!', 'success');
+                    
+                    const lItem = this.matchState.leftItems.find(i => i.id === leftId);
+                    const rItem = this.matchState.rightItems.find(i => i.id === rightId);
+                    lItem.matched = true; rItem.matched = true;
+                    
+                    this.matchState.matchedCount++;
+                    this.matchState.selectedLeft = null;
+                    
+                    document.getElementById(`ml-${leftId}`).classList.add('opacity-0', 'invisible');
+                    document.getElementById(`mr-${rightId}`).classList.add('opacity-0', 'invisible');
+
+                    if(this.matchState.matchedCount === 5) {
+                        setTimeout(() => this.finishLatihan('match'), 1000);
+                    } else {
+                         setTimeout(() => this.renderGameMatch(document.getElementById('app-content')), 500);
+                    }
+                } else {
+                    // Wrong match
+                    audioManager.sfxWrong();
+                    document.getElementById(`mr-${rightId}`).classList.add('bg-red-100', 'border-red-400', 'animate-bounce');
+                    setTimeout(() => {
+                         document.getElementById(`mr-${rightId}`).classList.remove('bg-red-100', 'border-red-400', 'animate-bounce');
+                    }, 500);
+                }
+            },
+
+            // --- Game 3: Drag and Drop (Mobile Friendly Click-to-Place) ---
+            dndState: { items: [], targets: [], selectedDrag: null, correctCount: 0 },
+            renderGameDND(container) {
+                if(this.dndState.items.length === 0) {
+                    this.dndState.items = [...pancasilaData].sort(() => 0.5 - Math.random());
+                    this.dndState.targets = [...pancasilaData].map(p => ({id: p.id, filled: false}));
+                    this.dndState.correctCount = 0;
+                    this.dndState.selectedDrag = null;
+                }
+
+                container.innerHTML = `
+                    <div class="max-w-4xl mx-auto animate-pop">
+                        <div class="flex justify-between items-center mb-4">
+                            <button class="btn bg-white px-4 py-2 text-sm" onclick="views.currentLatihan='menu'; views.renderLatihan(document.getElementById('app-content'))"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+                            <div class="font-bold text-blue-600 bg-blue-100 px-4 py-2 rounded-full">Selesai: ${this.dndState.correctCount}/5</div>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-extrabold text-center mb-2 text-blue-800">Tarik Simbol ke Kotak Sila yang Tepat!</h3>
+                        <p class="text-center text-sm text-gray-500 mb-6">(Atau sentuh simbol, lalu sentuh kotak)</p>
+                        
+                        <!-- Draggables -->
+                        <div class="flex justify-center gap-3 md:gap-6 mb-10 flex-wrap" id="dnd-source">
+                            ${this.dndState.items.map(item => `
+                                <div id="drag-${item.id}" 
+                                     draggable="true" 
+                                     ondragstart="views.dragStart(event, ${item.id})"
+                                     onclick="views.selectDrag(${item.id})"
+                                     class="card drag-item w-20 h-20 md:w-24 md:h-24 flex items-center justify-center text-4xl md:text-5xl border-2 border-blue-200 bg-white ${item.placed ? 'hidden' : ''}">
+                                     ${item.icon}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Drop Zones -->
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                            ${this.dndState.targets.map(t => `
+                                <div class="flex flex-col items-center">
+                                    <div class="font-bold text-blue-800 mb-2 whitespace-nowrap">Sila ke-${t.id}</div>
+                                    <div id="drop-${t.id}"
+                                         ondragover="views.dragOver(event)"
+                                         ondragleave="views.dragLeave(event)"
+                                         ondrop="views.drop(event, ${t.id})"
+                                         onclick="views.clickDrop(${t.id})"
+                                         class="drop-zone w-full h-24 md:h-32 flex items-center justify-center bg-blue-50 relative overflow-hidden">
+                                         ${t.filled ? `<div class="text-5xl animate-pop">${pancasilaData.find(p=>p.id===t.id).icon}</div>` : `<span class="text-blue-300 font-bold opacity-50">Letakkan Sini</span>`}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+            
+            // Native Drag & Drop
+            dragStart(e, id) { e.dataTransfer.setData('text/plain', id); audioManager.sfxClick(); },
+            dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('hover'); },
+            dragLeave(e) { e.currentTarget.classList.remove('hover'); },
+            drop(e, targetId) {
+                e.preventDefault();
+                e.currentTarget.classList.remove('hover');
+                const dragId = parseInt(e.dataTransfer.getData('text/plain'));
+                this.processDrop(dragId, targetId);
+            },
+            
+            // Touch/Click to place (Mobile fallback)
+            selectDrag(id) {
+                audioManager.sfxClick();
+                this.dndState.items.forEach(i => {
+                    const el = document.getElementById(`drag-${i.id}`);
+                    if(el) el.classList.remove('ring-4', 'ring-yellow-400', 'scale-110');
+                });
+                document.getElementById(`drag-${id}`).classList.add('ring-4', 'ring-yellow-400', 'scale-110');
+                this.dndState.selectedDrag = id;
+            },
+            clickDrop(targetId) {
+                if(this.dndState.selectedDrag) {
+                    this.processDrop(this.dndState.selectedDrag, targetId);
+                } else if (!this.dndState.targets.find(t=>t.id===targetId).filled) {
+                    ui.showToast('Pilih gambar di atas dulu ya!', 'info');
+                }
+            },
+
+            // Common Logic
+            processDrop(dragId, targetId) {
+                if (dragId === targetId) {
+                    audioManager.sfxDrop();
+                    
+                    const item = this.dndState.items.find(i => i.id === dragId);
+                    const target = this.dndState.targets.find(t => t.id === targetId);
+                    
+                    item.placed = true;
+                    target.filled = true;
+                    this.dndState.correctCount++;
+                    this.dndState.selectedDrag = null;
+                    
+                    this.renderGameDND(document.getElementById('app-content'));
+                    
+                    if(this.dndState.correctCount === 5) {
+                        setTimeout(() => this.finishLatihan('dnd'), 1000);
+                    }
+                } else {
+                    audioManager.sfxWrong();
+                    const dropZone = document.getElementById(`drop-${targetId}`);
+                    dropZone.classList.add('bg-red-100', 'border-red-400', 'animate-bounce');
+                    setTimeout(() => dropZone.classList.remove('bg-red-100', 'border-red-400', 'animate-bounce'), 500);
+                }
+            },
+
+            // 4. REFLEKSI
+            renderRefleksi(container) {
+                const savedData = JSON.parse(localStorage.getItem('pancasilaRefleksi') || '{}');
+                const isDone = state.refleksiDone;
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop">
+                        <div class="bg-gradient-to-br from-purple-500 to-indigo-500 rounded-3xl p-8 text-white shadow-lg mb-8 relative overflow-hidden">
+                            <i class="fa-solid fa-lightbulb absolute -right-4 -bottom-4 text-white opacity-20 text-9xl"></i>
+                            <h2 class="text-3xl font-extrabold mb-2 relative z-10">Refleksi Belajar</h2>
+                            <p class="text-lg opacity-90 relative z-10">Yuk, ceritakan apa yang sudah kamu pelajari hari ini!</p>
+                        </div>
+
+                        ${isDone ? `
+                            <div class="card p-8 text-center animate-pop">
+                                <div class="text-6xl text-green-500 mb-4"><i class="fa-solid fa-clipboard-check"></i></div>
+                                <h3 class="text-2xl font-bold text-blue-800 mb-2">Hebat! Kamu sudah belajar simbol-simbol Pancasila.</h3>
+                                <p class="text-gray-600 mb-6">Jawaban refleksimu telah tersimpan.</p>
+                                <div class="bg-blue-50 p-6 rounded-xl text-left border border-blue-100">
+                                    <p class="font-bold text-blue-800 text-sm mb-1">Simbol yang paling diingat:</p>
+                                    <p class="mb-4 text-gray-700">${savedData.q1}</p>
+                                    <p class="font-bold text-blue-800 text-sm mb-1">Simbol yang disukai:</p>
+                                    <p class="mb-4 text-gray-700">${savedData.q2}</p>
+                                    <p class="font-bold text-blue-800 text-sm mb-1">Yang dipelajari:</p>
+                                    <p class="text-gray-700">${savedData.q3}</p>
+                                </div>
+                                <button onclick="views.resetRefleksi()" class="mt-6 text-sm text-red-500 font-bold underline hover:text-red-700">Tulis Ulang Refleksi</button>
+                            </div>
+                        ` : `
+                            <form id="form-refleksi" class="card p-8 space-y-6" onsubmit="views.saveRefleksi(event)">
+                                <div>
+                                    <label class="block text-lg font-bold text-blue-800 mb-2">1. Simbol apa yang paling kamu ingat?</label>
+                                    <input type="text" id="ref-q1" required class="w-full p-4 rounded-xl border-2 border-blue-100 focus:border-blue-500 focus:outline-none bg-blue-50 font-medium" placeholder="Contoh: Bintang emas">
+                                </div>
+                                <div>
+                                    <label class="block text-lg font-bold text-blue-800 mb-2">2. Simbol apa yang paling kamu sukai?</label>
+                                    <input type="text" id="ref-q2" required class="w-full p-4 rounded-xl border-2 border-blue-100 focus:border-blue-500 focus:outline-none bg-blue-50 font-medium" placeholder="Contoh: Pohon beringin karena besar">
+                                </div>
+                                <div>
+                                    <label class="block text-lg font-bold text-blue-800 mb-2">3. Apa yang kamu pelajari hari ini?</label>
+                                    <textarea id="ref-q3" required rows="3" class="w-full p-4 rounded-xl border-2 border-blue-100 focus:border-blue-500 focus:outline-none bg-blue-50 font-medium" placeholder="Tuliskan ceritamu di sini..."></textarea>
+                                </div>
+                                <button type="submit" class="btn bg-blue-600 text-white w-full py-4 text-xl hover:bg-blue-700 mt-4"><i class="fa-solid fa-paper-plane mr-2"></i> Simpan Jawaban</button>
+                            </form>
+                        `}
+                    </div>
+                `;
+            },
+            saveRefleksi(e) {
+                e.preventDefault();
+                audioManager.sfxFinish();
+                const data = {
+                    q1: document.getElementById('ref-q1').value,
+                    q2: document.getElementById('ref-q2').value,
+                    q3: document.getElementById('ref-q3').value
+                };
+                localStorage.setItem('pancasilaRefleksi', JSON.stringify(data));
+                state.refleksiDone = true;
+                state.save();
+                this.renderRefleksi(document.getElementById('app-content'));
+            },
+            resetRefleksi() {
+                audioManager.sfxClick();
+                state.refleksiDone = false;
+                state.save();
+                this.renderRefleksi(document.getElementById('app-content'));
+            },
+
+            // 5. PENGEMBANG
+            renderPengembang(container) {
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto mt-10 animate-pop">
+                        <div class="card overflow-hidden">
+                            <div class="h-32 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
+                            <div class="px-8 pb-8 text-center relative">
+                                <div class="w-32 h-32 bg-white rounded-full p-2 mx-auto -mt-16 mb-4 shadow-lg flex items-center justify-center text-blue-600 text-6xl">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                </div>
+                                <h2 class="text-3xl font-extrabold text-blue-900 mb-1">Pengembang Aplikasi</h2>
+                                <p class="text-lg font-bold text-blue-500 mb-4"><i class="fa-solid fa-school mr-2"></i>SD Negeri Nusantara</p>
+                                
+                                <div class="bg-blue-50 rounded-xl p-6 text-left space-y-4 border border-blue-100 mt-6">
+                                    <p class="text-gray-700 leading-relaxed font-medium">
+                                        Aplikasi <b>PancasilaKids</b> ini merupakan media pembelajaran interaktif (Single Page Application) yang dikembangkan khusus untuk membantu siswa Kelas 1 SD dalam mengenal, memahami, dan mencocokkan simbol-simbol Pancasila dengan cara yang menyenangkan.
+                                    </p>
+                                    <div class="flex items-center text-gray-600 font-bold pt-4 border-t border-blue-200">
+                                        <i class="fa-solid fa-envelope text-blue-500 mr-3 text-xl"></i> 
+                                        pengembang@sekolah.sch.id
+                                    </div>
+                                </div>
+
+                                <button onclick="localStorage.clear(); location.reload();" class="mt-8 text-sm text-gray-400 hover:text-red-500 transition font-bold underline">
+                                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Reset Seluruh Data Aplikasi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        // --- INIT ---
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
